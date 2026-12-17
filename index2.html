@@ -29,7 +29,7 @@
             <h1 class="text-xl sm:text-2xl font-bold mb-2">แบบประเมินโครงการฝึกอบรม (ภาคปฏิบัติ)</h1>
             <h2 class="text-lg sm:text-xl font-bold mb-2">การผลิตเอทานอลจากกากน้ำตาลและมันเส้น</h2>
             <h3 class="text-base sm:text-lg font-bold mb-2">บริษัท บีบีจีไอ ไบโอเอทานอล จำกัด มหาชน</h3>
-            <p class="text-gray-600 text-sm sm:text-base">28–30 ตุลาคม 2569 ณ ภาควิชาวิศวกรรมเคมีและวัสดุ คณะวิศวกรรมศาสตร์<br>มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี</p>
+            <p class="text-gray-600 text-sm sm:text-base">16–18 ธันวาคม 2569 ณ ภาควิชาวิศวกรรมเคมีและวัสดุ คณะวิศวกรรมศาสตร์<br>มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี</p>
         </div>
 
         <form id="evaluationForm" onsubmit="submitForm(event)">
@@ -161,7 +161,7 @@
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx05LeMBCDlRGz6mrNeBqp3iBDzWj4nrsztTvJjm9niR55teQpKh5qDEbFrhgpGmlOt/exec'; 
 
         window.onload = async function() {
-            if(localStorage.getItem('bbgi_practical_submitted')) {
+            if(localStorage.getItem('bbgi_2569_16_18_practical_submitted')) {
                 document.getElementById('already-submitted').classList.remove('hidden');
                 return;
             }
@@ -241,7 +241,7 @@
                 await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(submitData) });
                 Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ!', text: 'ขอบคุณที่ให้ความร่วมมือ', confirmButtonColor: '#1e3a8a' })
                 .then(() => {
-                    localStorage.setItem('bbgi_practical_submitted', 'true');
+                    localStorage.setItem('bbgi_2569_16_18_practical_submitted', 'true');
                     window.location.reload();
                 });
             } catch (error) {
