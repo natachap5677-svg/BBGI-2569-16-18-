@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบประเมินโครงการฝึกอบรม (ชุดที่ 3)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f8fafc; }
+        .table-header { background-color: #1e3a8a; color: white; }
+        .score-col { width: 45px; text-align: center; }
+        @media (min-width: 640px) { .score-col { width: 60px; } }
+    </style>
+</head>
+<body class="p-0 sm:p-2 md:p-8">
+
+    <div id="already-submitted" class="hidden max-w-2xl mx-auto bg-white p-10 shadow-lg rounded-xl text-center mt-20">
+        <div class="text-green-500 text-6xl mb-4"><i class="fa-solid fa-circle-check"></i></div>
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">ท่านได้ทำแบบประเมินนี้ไปแล้ว</h1>
+        <p class="text-gray-600">ขอบคุณสำหรับความคิดเห็นและความร่วมมือของท่าน</p>
+    </div>
+
+    <div id="main-form-container" class="max-w-5xl mx-auto bg-white p-2 sm:p-4 md:p-10 shadow-lg rounded-none sm:rounded-xl min-h-screen sm:min-h-0 hidden">
+        <div class="text-center mb-8 border-b-2 border-blue-800 pb-4">
+            <h1 class="text-xl sm:text-2xl font-bold mb-2">แบบประเมินโครงการฝึกอบรม</h1>
+            <h2 class="text-lg sm:text-xl font-bold mb-2">การผลิตเอทานอลจากกากน้ำตาลและมันเส้น</h2>
+            <h3 class="text-base sm:text-lg font-bold mb-2">บริษัท บีบีจีไอ ไบโอเอทานอล จำกัด มหาชน</h3>
+            <p class="text-gray-600 text-sm sm:text-base">ณ ภาควิชาวิศวกรรมเคมีและวัสดุ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี</p>
+        </div>
+
+        <form id="evaluationForm" onsubmit="submitForm(event)">
+            <!-- ส่วนที่ 1 -->
+            <div class="mb-10">
+                <h3 class="text-lg font-bold mb-4">ส่วนที่ 1 ข้อมูลผู้ตอบแบบประเมิน</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-gray-50 p-4 rounded border text-sm sm:text-base">
+                    <div class="font-semibold text-gray-700">สังกัด</div>
+                    <div class="md:col-span-3 flex flex-wrap gap-4">
+                        <label><input type="radio" name="department" value="BBGI NP" required class="mr-1"> BBGI NP</label>
+                        <label><input type="radio" name="department" value="BBGI BP" class="mr-1"> BBGI BP</label>
+                        <label><input type="radio" name="department" value="BBGI PS" class="mr-1"> BBGI PS</label>
+                        <label><input type="radio" name="department" value="อื่นๆ" class="mr-1"> อื่นๆ <input type="text" name="department_other" class="border-b border-gray-400 bg-transparent focus:outline-none px-2"></label>
+                    </div>
+
+                    <div class="font-semibold text-gray-700 mt-2 md:mt-0">กลุ่มปฏิบัติการ</div>
+                    <div class="md:col-span-3 flex flex-wrap gap-4">
+                        <label><input type="radio" name="group" value="กลุ่ม 1" required class="mr-1"> กลุ่ม 1</label>
+                        <label><input type="radio" name="group" value="กลุ่ม 2" class="mr-1"> กลุ่ม 2</label>
+                        <label><input type="radio" name="group" value="กลุ่ม 3" class="mr-1"> กลุ่ม 3</label>
+                        <label><input type="radio" name="group" value="กลุ่ม 4" class="mr-1"> กลุ่ม 4</label>
+                    </div>
+
+                    <div class="font-semibold text-gray-700 mt-2 md:mt-0">ประสบการณ์ด้านการหมัก</div>
+                    <div class="md:col-span-3 flex flex-wrap gap-4">
+                        <label><input type="radio" name="experience" value="น้อยกว่า 1 ปี" required class="mr-1"> น้อยกว่า 1 ปี</label>
+                        <label><input type="radio" name="experience" value="1-3 ปี" class="mr-1"> 1-3 ปี</label>
+                        <label><input type="radio" name="experience" value="4-6 ปี" class="mr-1"> 4-6 ปี</label>
+                        <label><input type="radio" name="experience" value="มากกว่า 6 ปี" class="mr-1"> มากกว่า 6 ปี</label>
+                    </div>
+
+                    <div class="font-semibold text-gray-700 mt-2 md:mt-0">ลักษณะงานหลัก</div>
+                    <div class="md:col-span-3 flex flex-wrap gap-4">
+                        <label><input type="radio" name="jobRole" value="ผลิต" required class="mr-1"> ผลิต</label>
+                        <label><input type="radio" name="jobRole" value="ห้องปฏิบัติการ/คุณภาพ" class="mr-1"> ห้องปฏิบัติการ/คุณภาพ</label>
+                        <label><input type="radio" name="jobRole" value="วิศวกรรม/ซ่อมบำรุง" class="mr-1"> วิศวกรรม/ซ่อมบำรุง</label>
+                        <label><input type="radio" name="jobRole" value="วิจัยและพัฒนา" class="mr-1"> วิจัยและพัฒนา</label>
+                        <label><input type="radio" name="jobRole" value="อื่นๆ" class="mr-1"> อื่นๆ <input type="text" name="jobRole_other" class="border-b border-gray-400 bg-transparent focus:outline-none px-2"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loading" class="text-center py-10 text-blue-600 font-bold">กำลังโหลดคำถามจากระบบ...</div>
+
+            <div id="forms-container" class="hidden">
+                <!-- ส่วนที่ 2 -->
+                <div class="mb-10">
+                    <h3 class="text-lg font-bold mb-2">ส่วนที่ 2 การประเมินเนื้อหาภาคทฤษฎี</h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mb-4">ระดับคะแนน: 5 = มากที่สุด, 4 = มาก, 3 = ปานกลาง, 2 = น้อย, 1 = น้อยที่สุด</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-300 text-sm text-center min-w-[500px]">
+                            <thead><tr class="table-header"><th class="border p-2 text-left">ประเด็นประเมิน</th><th class="border p-2 score-col">5</th><th class="border p-2 score-col">4</th><th class="border p-2 score-col">3</th><th class="border p-2 score-col">2</th><th class="border p-2 score-col">1</th></tr></thead>
+                            <tbody id="p2-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ส่วนที่ 3 -->
+                <div class="mb-10">
+                    <h3 class="text-lg font-bold mb-2">ส่วนที่ 3 การประเมินกระบวนการจัดการเรียนรู้</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-300 text-sm text-center min-w-[500px]">
+                            <thead><tr class="table-header"><th class="border p-2 text-left">ประเด็นประเมิน</th><th class="border p-2 score-col">5</th><th class="border p-2 score-col">4</th><th class="border p-2 score-col">3</th><th class="border p-2 score-col">2</th><th class="border p-2 score-col">1</th></tr></thead>
+                            <tbody id="p3-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ส่วนที่ 4 -->
+                <div class="mb-10">
+                    <h3 class="text-lg font-bold mb-2">ส่วนที่ 4 ความเหมาะสมและคุณค่าโดยรวม</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-300 text-sm text-center min-w-[500px]">
+                            <thead><tr class="table-header"><th class="border p-2 text-left">ประเด็นประเมิน</th><th class="border p-2 score-col">5</th><th class="border p-2 score-col">4</th><th class="border p-2 score-col">3</th><th class="border p-2 score-col">2</th><th class="border p-2 score-col">1</th></tr></thead>
+                            <tbody id="p4-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ส่วนที่ 5 -->
+                <div class="mb-10">
+                    <h3 class="text-lg font-bold mb-4">ส่วนที่ 5 แผนการนำไปใช้หลังการอบรม</h3>
+                    <p class="font-semibold text-sm sm:text-base mb-2">ภายใน 30 วัน ท่านตั้งใจนำความรู้หรือเครื่องมือใดไปทดลองใช้</p>
+                    <div class="mb-4">
+                        <label class="block text-sm text-gray-700 mb-1">งานหรือกระบวนการที่จะนำไปใช้</label>
+                        <input type="text" name="s5_work" class="w-full border-b border-gray-400 bg-transparent focus:outline-none py-1">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm text-gray-700 mb-1">ผลลัพธ์หรือค่าชี้วัดที่คาดว่าจะดีขึ้น</label>
+                        <input type="text" name="s5_result" class="w-full border-b border-gray-400 bg-transparent focus:outline-none py-1">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-sm sm:text-base mb-2">สิ่งสนับสนุนที่ต้องการ</label>
+                        <div class="flex flex-wrap gap-4 text-sm">
+                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support" value="ข้อมูล/มาตรฐาน" class="w-5 h-5 cursor-pointer"> ข้อมูล/มาตรฐาน</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support" value="เครื่องมือวิเคราะห์" class="w-5 h-5 cursor-pointer"> เครื่องมือวิเคราะห์</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support" value="การให้คำปรึกษา" class="w-5 h-5 cursor-pointer"> การให้คำปรึกษา</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support" value="การทดลองเพิ่มเติม" class="w-5 h-5 cursor-pointer"> การทดลองเพิ่มเติม</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support_other_check" value="อื่นๆ" class="w-5 h-5 cursor-pointer"> อื่นๆ <input type="text" name="s5_support_other_text" class="border-b border-gray-400 bg-transparent focus:outline-none px-2 w-32 sm:w-48"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ส่วนที่ 6 -->
+                <div class="mb-10">
+                    <h3 class="text-lg font-bold mb-4">ส่วนที่ 6 การประเมินวิทยากรภาคบรรยาย</h3>
+                    <div id="speakers-container"></div>
+                </div>
+
+                <!-- ส่วนที่ 7 -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold mb-4">ส่วนที่ 7 ข้อเสนอแนะเพื่อการปรับปรุงครั้งต่อไป</h3>
+                    <p class="font-semibold text-sm sm:text-base mb-2">หากปรับปรุงได้เพียง 3 เรื่อง โปรดจัดลำดับเรื่องที่สำคัญที่สุด</p>
+                    <div class="border rounded overflow-hidden mb-6">
+                        <table class="w-full text-sm">
+                            <tr class="table-header"><th class="p-2 border-b w-16 text-center">ลำดับ</th><th class="p-2 border-b border-l text-left">เรื่องที่ควรปรับปรุง</th></tr>
+                            <tr><td class="p-3 border-b text-center font-bold">1</td><td class="p-0 border-b border-l"><input type="text" name="s7_improve1" class="w-full h-full p-3 focus:outline-none"></td></tr>
+                            <tr><td class="p-3 border-b text-center font-bold">2</td><td class="p-0 border-b border-l"><input type="text" name="s7_improve2" class="w-full h-full p-3 focus:outline-none"></td></tr>
+                            <tr><td class="p-3 text-center font-bold">3</td><td class="p-0 border-l"><input type="text" name="s7_improve3" class="w-full h-full p-3 focus:outline-none"></td></tr>
+                        </table>
+                    </div>
+
+                    <!-- ข้อเสนอแนะอื่นๆ -->
+                    <div class="mb-6">
+                        <label class="block font-bold mb-2">ข้อเสนอแนะอื่นๆ</label>
+                        <textarea name="other_suggestion" rows="3" class="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                </div>
+
+                <div class="text-center pb-8">
+                    <button type="submit" id="submitBtn" class="bg-blue-800 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-lg shadow-lg transition w-full sm:w-auto">
+                        ส่งแบบประเมิน
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx05LeMBCDlRGz6mrNeBqp3iBDzWj4nrsztTvJjm9niR55teQpKh5qDEbFrhgpGmlOt/exec';
+        const SUBMITTED_KEY = 'bbgi_2569_16_18_form3_submitted';
+
+        const SPEAKERS = [
+            { id: 'sp1', name: 'รศ.ดร.ณัฐชา เพ็ชร์ยิ้ม' },
+            { id: 'sp2', name: 'รศ.ดร.วีราภรณ์ ผิวสอาด' },
+            { id: 'sp3', name: 'ผศ.ดร.รินลดา สิริแสงสว่าง' },
+            { id: 'sp4', name: 'อาจารย์นวพร เพิ่มสมบัติ' }
+        ];
+
+        const SPEAKER_TOPICS = [
+            { key: 'media', label: 'สื่อการสอน' },
+            { key: 'technique', label: 'เทคนิคการนำเสนอของวิทยากร' },
+            { key: 'content', label: 'วิทยากรนำเสนอเนื้อหาครบถ้วน' },
+            { key: 'qna', label: 'การตอบคำถาม' }
+        ];
+
+        window.onload = async function() {
+            if (localStorage.getItem(SUBMITTED_KEY)) {
+                document.getElementById('already-submitted').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('main-form-container').classList.remove('hidden');
+            renderSpeakers();
+
+            try {
+                const res = await fetch(SCRIPT_URL + '?action=getQuestionsForm3');
+                const data = await res.json();
+                renderTable('p2-tbody', data.part2 || [], 'f3_p2_');
+                renderTable('p3-tbody', data.part3 || [], 'f3_p3_');
+                renderTable('p4-tbody', data.part4 || [], 'f3_p4_');
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('forms-container').classList.remove('hidden');
+            } catch (err) {
+                document.getElementById('loading').innerText = 'เกิดข้อผิดพลาดในการโหลดคำถาม กรุณารีเฟรชหน้าเว็บ';
+            }
+        };
+
+        function renderTable(tbodyId, questions, prefix) {
+            const tbody = document.getElementById(tbodyId);
+            tbody.innerHTML = '';
+            const scores = [5, 4, 3, 2, 1];
+            questions.forEach((q, idx) => {
+                const cells = scores.map(s =>
+                    `<td class="border p-1 sm:p-2 score-col"><input type="radio" name="${prefix}${idx}" value="${s}" required class="w-5 h-5 cursor-pointer align-middle"></td>`
+                ).join('');
+                tbody.innerHTML += `<tr class="hover:bg-gray-50 text-xs sm:text-sm"><td class="border p-2 text-left leading-relaxed">${q}</td>${cells}</tr>`;
+            });
+        }
+
+        function renderSpeakers() {
+            const container = document.getElementById('speakers-container');
+            const scores = [5, 4, 3, 2, 1];
+            container.innerHTML = SPEAKERS.map((sp, idx) => {
+                const rows = SPEAKER_TOPICS.map(t => {
+                    const nameAttr = `${sp.id}_${t.key}`;
+                    const radios = scores.map(s =>
+                        `<td class="border p-2 score-col"><input type="radio" name="${nameAttr}" value="${s}" required class="w-5 h-5 cursor-pointer align-middle"></td>`
+                    ).join('');
+                    return `<tr class="hover:bg-gray-50 text-xs sm:text-sm"><td class="border p-2 text-left">${t.label}</td>${radios}</tr>`;
+                }).join('');
+
+                return `
+                    <div class="mb-6">
+                        <h4 class="font-bold text-gray-800 mb-2 bg-blue-50 p-2 border-l-4 border-blue-800">${idx + 1}. ${sp.name}</h4>
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse border border-gray-300 text-sm text-center min-w-[500px]">
+                                <thead><tr class="table-header"><th class="border p-2 text-left">ประเด็นประเมิน</th><th class="border p-2 score-col">5</th><th class="border p-2 score-col">4</th><th class="border p-2 score-col">3</th><th class="border p-2 score-col">2</th><th class="border p-2 score-col">1</th></tr></thead>
+                                <tbody>${rows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function submitForm(event) {
+            event.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = 'กำลังบันทึกข้อมูล...';
+            btn.disabled = true;
+
+            const formData = new FormData(event.target);
+            let dept = formData.get('department');
+            if (dept === 'อื่นๆ') dept = 'อื่นๆ: ' + (formData.get('department_other') || '');
+
+            let job = formData.get('jobRole');
+            if (job === 'อื่นๆ') job = 'อื่นๆ: ' + (formData.get('jobRole_other') || '');
+
+            let supports = formData.getAll('s5_support');
+            if (formData.get('s5_support_other_check')) {
+                supports.push('อื่นๆ: ' + (formData.get('s5_support_other_text') || ''));
+            }
+
+            const part2Scores = {}, part3Scores = {}, part4Scores = {};
+            const speakers = { sp1: {}, sp2: {}, sp3: {}, sp4: {} };
+
+            for (const [key, value] of formData.entries()) {
+                if (key.startsWith('f3_p2_')) part2Scores[key] = value;
+                else if (key.startsWith('f3_p3_')) part3Scores[key] = value;
+                else if (key.startsWith('f3_p4_')) part4Scores[key] = value;
+                else if (/^sp[1-4]_/.test(key)) {
+                    const [spId, metric] = key.split('_');
+                    speakers[spId][metric] = value;
+                }
+            }
+
+            const payload = {
+                formType: 'form3',
+                department: dept,
+                group: formData.get('group'),
+                experience: formData.get('experience'),
+                jobRole: job,
+                part2Scores,
+                part3Scores,
+                part4Scores,
+                s5_work: formData.get('s5_work'),
+                s5_result: formData.get('s5_result'),
+                s5_support: supports.join(', '),
+                speakers,
+                s7_improve1: formData.get('s7_improve1'),
+                s7_improve2: formData.get('s7_improve2'),
+                s7_improve3: formData.get('s7_improve3'),
+                other_suggestion: formData.get('other_suggestion')
+            };
+
+            try {
+                await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+                Swal.fire({
+                    icon: 'success',
+                    title: 'บันทึกสำเร็จ!',
+                    text: 'ขอบคุณที่ให้ความร่วมมือ',
+                    confirmButtonColor: '#1e3a8a'
+                }).then(() => {
+                    localStorage.setItem(SUBMITTED_KEY, 'true');
+                    window.location.reload();
+                });
+            } catch (err) {
+                Swal.fire('ข้อผิดพลาด', 'ไม่สามารถบันทึกได้ โปรดลองอีกครั้ง', 'error');
+                btn.innerText = 'ส่งแบบประเมิน';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
