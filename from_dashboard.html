@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard แบบประเมิน (ชุดที่ 3) - โครงการฝึกอบรม BBGI</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #e2e8f0; display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; margin: 0; overflow: hidden; }
+        .aspect-ratio-container { width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; background-color: #f1f5f9; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
+        .min-h-0 { min-height: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="aspect-ratio-container">
+
+        <!-- HEADER -->
+        <header class="bg-[#111827] text-white px-4 flex justify-between items-center h-[12%] shrink-0">
+            <div class="flex items-center gap-4 h-full py-2">
+                <div class="flex items-center gap-2 h-full bg-white/5 p-1.5 rounded-lg border border-white/10">
+                    <img src="logoRMUTT.png" onerror="this.src='https://via.placeholder.com/50x50?text=RMUTT'" alt="RMUTT" class="h-full max-h-12 w-auto object-contain">
+                    <img src="BBGI.png" onerror="this.src='https://via.placeholder.com/100x40?text=BBGI'" alt="BBGI" class="h-full max-h-10 w-auto object-contain">
+                </div>
+                <div class="flex flex-col justify-center">
+                    <h1 class="text-base sm:text-lg lg:text-xl font-bold leading-tight drop-shadow-sm text-yellow-300">แดชบอร์ดสรุปผลแบบประเมิน (ชุดที่ 3)</h1>
+                    <h2 class="text-xs sm:text-sm text-gray-300 font-medium drop-shadow-sm">คำตอบแบบฟอร์ม3 — เนื้อหา กระบวนการเรียนรู้ และวิทยากร</h2>
+                </div>
+            </div>
+
+            <div class="flex gap-2.5 h-full items-center py-2">
+                <div class="flex items-center gap-2 mr-1">
+                    <button onclick="loadData()" class="bg-[#254382] hover:bg-blue-600 text-white text-[10px] sm:text-xs font-bold px-2.5 py-1.5 rounded-lg shadow border border-white/20 transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate"></i> รีเฟรช
+                    </button>
+                    <a href="dashboard.html" class="bg-[#2e753a] hover:bg-green-600 text-white text-[10px] sm:text-xs font-bold px-3 py-1.5 rounded-lg shadow border border-white/20 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-exchange-alt"></i> กลับหน้า Dashboard
+                    </a>
+                    <div id="sync-status" class="hidden text-[10px] text-green-400 whitespace-nowrap"><i class="fa-solid fa-circle-check fa-fade"></i> ซิงค์แล้ว</div>
+                </div>
+
+                <div class="flex flex-col">
+                    <label class="text-[9px] text-gray-300 mb-0.5">สังกัด</label>
+                    <select id="filter-dept" onchange="applyFilters()" class="text-xs text-gray-800 rounded px-2 py-1 outline-none w-28 shadow-inner">
+                        <option value="ALL">ทั้งหมด</option>
+                    </select>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-[9px] text-gray-300 mb-0.5">ลักษณะงาน</label>
+                    <select id="filter-role" onchange="applyFilters()" class="text-xs text-gray-800 rounded px-2 py-1 outline-none w-32 shadow-inner">
+                        <option value="ALL">ทั้งหมด</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI CARDS -->
+        <section class="flex gap-3 px-3 pt-3 h-[14%] shrink-0">
+            <div class="flex-1 bg-white rounded-md shadow-sm border border-gray-200 flex flex-col overflow-hidden">
+                <div class="bg-[#254382] text-white text-center text-[10px] font-bold py-1">จำนวนผู้ตอบแบบประเมิน</div>
+                <div class="flex-1 flex items-center justify-between px-4 pb-1">
+                    <div class="text-3xl font-black text-blue-900 leading-none"><span id="kpi-total">0</span> <span class="text-xs font-medium text-gray-500">คน</span></div>
+                    <i class="fa-solid fa-users text-2xl text-gray-300"></i>
+                </div>
+            </div>
+            <div class="flex-1 bg-white rounded-md shadow-sm border border-gray-200 flex flex-col overflow-hidden">
+                <div class="bg-[#2e753a] text-white text-center text-[10px] font-bold py-1">เฉลี่ยส่วนที่ 2 (เนื้อหา 7 ข้อ)</div>
+                <div class="flex-1 flex items-center justify-between px-4 pb-1">
+                    <div class="text-3xl font-black text-green-700 leading-none"><span id="kpi-p2">0.00</span><span class="text-xs font-medium text-gray-400">/5</span></div>
+                    <i class="fa-solid fa-book-open text-2xl text-gray-300"></i>
+                </div>
+            </div>
+            <div class="flex-1 bg-white rounded-md shadow-sm border border-gray-200 flex flex-col overflow-hidden">
+                <div class="bg-[#254382] text-white text-center text-[10px] font-bold py-1">เฉลี่ยส่วนที่ 3 (กระบวนการ 8 ข้อ)</div>
+                <div class="flex-1 flex items-center justify-between px-4 pb-1">
+                    <div class="text-3xl font-black text-blue-900 leading-none"><span id="kpi-p3">0.00</span><span class="text-xs font-medium text-gray-400">/5</span></div>
+                    <i class="fa-solid fa-chalkboard-user text-2xl text-gray-300"></i>
+                </div>
+            </div>
+            <div class="flex-1 bg-white rounded-md shadow-sm border border-gray-200 flex flex-col overflow-hidden">
+                <div class="bg-[#2e753a] text-white text-center text-[10px] font-bold py-1">เฉลี่ยวิทยากรรวม (4 ท่าน)</div>
+                <div class="flex-1 flex items-center justify-between px-4 pb-1">
+                    <div class="text-3xl font-black text-green-700 leading-none"><span id="kpi-sp">0.00</span><span class="text-xs font-medium text-gray-400">/5</span></div>
+                    <i class="fa-solid fa-star text-2xl text-yellow-400"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 flex px-3 pb-3 pt-3 gap-3 min-h-0">
+            <!-- Left (Donuts + Speaker Avg Summary) -->
+            <div class="w-[20%] flex flex-col gap-3 min-h-0 h-full">
+                <div class="h-[34%] bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
+                    <h3 class="text-[11px] font-bold text-gray-800 text-center mb-1 shrink-0">สัดส่วนผู้ตอบ: สังกัด</h3>
+                    <div class="relative flex-1 min-h-0 w-full"><canvas id="deptChart"></canvas></div>
+                </div>
+                <div class="h-[34%] bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
+                    <h3 class="text-[11px] font-bold text-gray-800 text-center mb-1 shrink-0">ประสบการณ์การหมัก</h3>
+                    <div class="relative flex-1 min-h-0 w-full"><canvas id="expChart"></canvas></div>
+                </div>
+                <div class="h-[32%] bg-white rounded-md shadow-sm border border-gray-200 flex flex-col overflow-hidden min-h-0">
+                    <div class="bg-[#254382] text-white px-2.5 py-1 text-[10px] font-bold shrink-0">คะแนนเฉลี่ยวิทยากรแต่ละท่าน</div>
+                    <div id="speaker-cards" class="p-2 space-y-1.5 overflow-y-auto text-[10px] flex-1 bg-slate-50"></div>
+                </div>
+            </div>
+
+            <!-- Middle (Charts: Part 2, Part 3, Speakers Grouped Bar) -->
+            <div class="w-[50%] flex flex-col gap-3 min-h-0 h-full">
+                <div class="h-[31%] bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
+                    <h3 class="text-xs font-bold text-gray-800 text-center mb-1 shrink-0">ส่วนที่ 2 การประเมินเนื้อหาภาคทฤษฎี (ชี้แท่งเพื่อดูโจทย์เต็ม)</h3>
+                    <div class="relative flex-1 min-h-0 w-full"><canvas id="part2Chart"></canvas></div>
+                </div>
+                <div class="h-[31%] bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
+                    <h3 class="text-xs font-bold text-gray-800 text-center mb-1 shrink-0">ส่วนที่ 3 กระบวนการจัดการเรียนรู้ (ชี้แท่งเพื่อดูโจทย์เต็ม)</h3>
+                    <div class="relative flex-1 min-h-0 w-full"><canvas id="part3Chart"></canvas></div>
+                </div>
+                <div class="h-[38%] bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
+                    <h3 class="text-xs font-bold text-gray-800 text-center mb-1 shrink-0">คะแนนวิทยากรรายบุคคล แยกตาม 4 หัวข้อ</h3>
+                    <div class="relative flex-1 min-h-0 w-full"><canvas id="speakersChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Right (Speaker Detail Table + Suggestions) -->
+            <div class="w-[30%] flex flex-col gap-3 min-h-0 h-full">
+                <div class="h-[52%] bg-white rounded-md shadow-sm border border-gray-200 flex flex-col overflow-hidden min-h-0">
+                    <div class="bg-[#111827] text-white px-3 py-1.5 text-[10px] font-bold shrink-0">ตารางคะแนนวิทยากรรายด้าน (/5.00)</div>
+                    <div class="overflow-auto flex-1 bg-white min-h-0">
+                        <table class="w-full text-[10px] text-left border-collapse">
+                            <thead class="bg-slate-200 text-slate-700 sticky top-0">
+                                <tr>
+                                    <th class="py-1 px-2">วิทยากร</th>
+                                    <th class="py-1 px-1 text-right">สื่อ</th>
+                                    <th class="py-1 px-1 text-right">เทคนิค</th>
+                                    <th class="py-1 px-1 text-right">เนื้อหา</th>
+                                    <th class="py-1 px-1 text-right">ตอบ</th>
+                                    <th class="py-1 px-1.5 text-right">รวม</th>
+                                </tr>
+                            </thead>
+                            <tbody id="speaker-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="h-[48%] bg-white rounded-md shadow-sm border border-gray-200 flex flex-col overflow-hidden min-h-0">
+                    <div class="bg-[#254382] text-white px-3 py-1.5 text-[10px] font-bold shrink-0 flex justify-between">
+                        <span>ข้อเสนอแนะอื่นๆ</span>
+                        <span id="suggestion-count" class="text-yellow-300">0 รายการ</span>
+                    </div>
+                    <div class="p-2.5 overflow-y-auto text-[10px] leading-relaxed text-gray-700 flex-1 bg-slate-50 min-h-0">
+                        <ul id="list-suggestions" class="space-y-1.5 list-disc pl-4">กำลังโหลด...</ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx05LeMBCDlRGz6mrNeBqp3iBDzWj4nrsztTvJjm9niR55teQpKh5qDEbFrhgpGmlOt/exec';
+
+        const PART2_FULL = [
+            'ส่วนที่2_ข้อ 1: หลักการกลั่นเอทานอลและ Azeotrope',
+            'ส่วนที่2_ข้อ 2: ระบบไอน้ำ',
+            'ส่วนที่2_ข้อ 3: เครื่องแลกเปลี่ยนความร้อน',
+            'ส่วนที่2_ข้อ 4: ระบบน้ำหล่อเย็น',
+            'ส่วนที่2_ข้อ 5: การเดินระบบหอกลั่นเอทานอล',
+            'ส่วนที่2_ข้อ 6: การประเมินประสิทธิภาพการใช้พลังงาน',
+            'ส่วนที่2_ข้อ 7: Workshop หอกลั่น'
+        ];
+
+        const PART3_FULL = [
+            'ส่วนที่3_ข้อ 1: วิทยากรมีความเชี่ยวชาญและถ่ายทอดได้ถูกต้องชัดเจน',
+            'ส่วนที่3_ข้อ 2: วิทยากรเชื่อมโยงเนื้อหากับสภาพการผลิตจริงและตอบคำถามได้ตรงประเด็น',
+            'ส่วนที่3_ข้อ 3: กิจกรรมเปิดโอกาสให้ผู้เข้าอบรมคิด วิเคราะห์ ทดลอง และแลกเปลี่ยนความคิดเห็น',
+            'ส่วนที่3_ข้อ 4: เอกสารประกอบการอบรมและคู่มือปฏิบัติการอ่านเข้าใจง่ายและนำกลับไปใช้ได้',
+            'ส่วนที่3_ข้อ 5: Pre test และ Post test สอดคล้องกับวัตถุประสงค์และช่วยสะท้อนการเรียนรู้',
+            'ส่วนที่3_ข้อ 6: การแบ่งเวลาเรียน พัก และปฏิบัติการมีความเหมาะสม',
+            'ส่วนที่3_ข้อ 7: สถานที่ ห้องเรียน ห้องปฏิบัติการ และโสตทัศนูปกรณ์มีความพร้อม',
+            'ส่วนที่3_ข้อ 8: การประสานงานและการอำนวยความสะดวกตลอดหลักสูตรมีประสิทธิภาพ'
+        ];
+
+        const SPEAKERS_META = [
+            { key: 'ณัฐชา', fullName: 'รศ.ดร.ณัฐชา เพ็ชร์ยิ้ม', startIdx: 20 },
+            { key: 'วีราภรณ์', fullName: 'รศ.ดร.วีราภรณ์ ผิวสอาด', startIdx: 24 },
+            { key: 'รินลดา', fullName: 'ผศ.ดร.รินลดา สิริแสงสว่าง', startIdx: 28 },
+            { key: 'นวพร', fullName: 'อาจารย์นวพร เพิ่มสมบัติ', startIdx: 32 }
+        ];
+
+        let globalData = [];
+        let charts = {};
+
+        Chart.defaults.font.family = "'Prompt', sans-serif";
+        Chart.defaults.color = '#475569';
+
+        window.onload = function() {
+            initCharts();
+            loadData();
+        };
+
+        async function loadData() {
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=getForm3DashboardData`);
+                const json = await res.json();
+                globalData = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
+                document.getElementById('sync-status').classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+                globalData = [
+                    ['2026-12-18 14:00', 'BBGI NP', '', '1-3 ปี', 'ผลิต', 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 'อยากให้มีตัวอย่างการคำนวณเพิ่ม']
+                ];
+            }
+            populateFilters();
+            applyFilters();
+        }
+
+        function populateFilters() {
+            const deptSel = document.getElementById('filter-dept');
+            const roleSel = document.getElementById('filter-role');
+            const prevDept = deptSel.value || 'ALL';
+            const prevRole = roleSel.value || 'ALL';
+
+            const depts = [...new Set(globalData.map(r => String(r[1] || '').trim()).filter(Boolean))];
+            const roles = [...new Set(globalData.map(r => String(r[4] || '').trim()).filter(Boolean))];
+
+            deptSel.innerHTML = '<option value="ALL">ทั้งหมด</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
+            roleSel.innerHTML = '<option value="ALL">ทั้งหมด</option>' + roles.map(r => `<option value="${r}">${r}</option>`).join('');
+
+            deptSel.value = depts.includes(prevDept) ? prevDept : 'ALL';
+            roleSel.value = roles.includes(prevRole) ? prevRole : 'ALL';
+        }
+
+        function applyFilters() {
+            const dept = document.getElementById('filter-dept').value;
+            const role = document.getElementById('filter-role').value;
+            const rows = globalData.filter(row => {
+                const okDept = dept === 'ALL' || String(row[1] || '').trim() === dept;
+                const okRole = role === 'ALL' || String(row[4] || '').trim() === role;
+                return okDept && okRole;
+            });
+            updateDashboard(rows);
+        }
+
+        function avgCol(rows, colIdx) {
+            let sum = 0, cnt = 0;
+            rows.forEach(r => {
+                const v = parseFloat(r[colIdx]);
+                if (Number.isFinite(v)) { sum += v; cnt++; }
+            });
+            return cnt ? sum / cnt : 0;
+        }
+
+        function updateDashboard(rows) {
+            const total = rows.length;
+            document.getElementById('kpi-total').innerText = total;
+
+            const p2Avgs = Array.from({ length: 7 }, (_, i) => avgCol(rows, 5 + i));
+            const p3Avgs = Array.from({ length: 8 }, (_, i) => avgCol(rows, 12 + i));
+
+            const speakerStats = SPEAKERS_META.map(sp => {
+                const media = avgCol(rows, sp.startIdx);
+                const technique = avgCol(rows, sp.startIdx + 1);
+                const content = avgCol(rows, sp.startIdx + 2);
+                const qna = avgCol(rows, sp.startIdx + 3);
+                const overall = (media + technique + content + qna) / 4;
+                return { ...sp, media, technique, content, qna, overall };
+            });
+
+            const p2Overall = p2Avgs.length ? p2Avgs.reduce((a, b) => a + b, 0) / p2Avgs.length : 0;
+            const p3Overall = p3Avgs.length ? p3Avgs.reduce((a, b) => a + b, 0) / p3Avgs.length : 0;
+            const spOverall = speakerStats.length ? speakerStats.reduce((a, s) => a + s.overall, 0) / speakerStats.length : 0;
+
+            document.getElementById('kpi-p2').innerText = total ? p2Overall.toFixed(2) : '0.00';
+            document.getElementById('kpi-p3').innerText = total ? p3Overall.toFixed(2) : '0.00';
+            document.getElementById('kpi-sp').innerText = total ? spOverall.toFixed(2) : '0.00';
+
+            // Donuts (index 1: สังกัด, index 3: ประสบการณ์ — ข้าม index 2 Column 38)
+            const deptMap = {};
+            const expMap = {};
+            rows.forEach(r => {
+                const d = String(r[1] || 'ไม่ระบุ').trim() || 'ไม่ระบุ';
+                const e = String(r[3] || 'ไม่ระบุ').trim() || 'ไม่ระบุ';
+                deptMap[d] = (deptMap[d] || 0) + 1;
+                expMap[e] = (expMap[e] || 0) + 1;
+            });
+
+            charts.dept.data.labels = Object.keys(deptMap);
+            charts.dept.data.datasets[0].data = Object.values(deptMap);
+            charts.dept.update();
+
+            charts.exp.data.labels = Object.keys(expMap);
+            charts.exp.data.datasets[0].data = Object.values(expMap);
+            charts.exp.update();
+
+            // Bar charts (เลขข้อบนแกน X, ชื่อเต็มเมื่อเอาเมาส์ชี้)
+            charts.part2.data.datasets[0].data = p2Avgs.map(v => +v.toFixed(2));
+            charts.part2.update();
+
+            charts.part3.data.datasets[0].data = p3Avgs.map(v => +v.toFixed(2));
+            charts.part3.update();
+
+            charts.speakers.data.datasets[0].data = speakerStats.map(s => +s.media.toFixed(2));
+            charts.speakers.data.datasets[1].data = speakerStats.map(s => +s.technique.toFixed(2));
+            charts.speakers.data.datasets[2].data = speakerStats.map(s => +s.content.toFixed(2));
+            charts.speakers.data.datasets[3].data = speakerStats.map(s => +s.qna.toFixed(2));
+            charts.speakers.update();
+
+            // Speaker cards & table
+            document.getElementById('speaker-cards').innerHTML = speakerStats.map(s => `
+                <div class="flex items-center justify-between bg-white px-2 py-1 rounded border border-slate-200">
+                    <span class="font-semibold truncate pr-2" title="${s.fullName}">${s.key}</span>
+                    <span class="font-bold text-blue-900">${total ? s.overall.toFixed(2) : '0.00'}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('speaker-table-body').innerHTML = speakerStats.map(s => `
+                <tr>
+                    <td class="py-1.5 px-2 font-medium" title="${s.fullName}">${s.key}</td>
+                    <td class="py-1.5 px-1 text-right">${total ? s.media.toFixed(2) : '-'}</td>
+                    <td class="py-1.5 px-1 text-right">${total ? s.technique.toFixed(2) : '-'}</td>
+                    <td class="py-1.5 px-1 text-right">${total ? s.content.toFixed(2) : '-'}</td>
+                    <td class="py-1.5 px-1 text-right">${total ? s.qna.toFixed(2) : '-'}</td>
+                    <td class="py-1.5 px-1.5 text-right font-bold text-green-700">${total ? s.overall.toFixed(2) : '-'}</td>
+                </tr>
+            `).join('');
+
+            // ข้อเสนอแนะอื่นๆ (index 36)
+            const suggestions = rows
+                .map(r => ({ text: String(r[36] || '').trim(), dept: String(r[1] || '').trim(), ts: String(r[0] || '') }))
+                .filter(x => x.text !== '')
+                .reverse();
+
+            document.getElementById('suggestion-count').innerText = `${suggestions.length} รายการ`;
+            document.getElementById('list-suggestions').innerHTML = suggestions.length
+                ? suggestions.map(x => `<li class="border-b pb-1 border-gray-200 last:border-0"><span class="font-semibold text-blue-900">[${x.dept || '-'}]</span> ${x.text}</li>`).join('')
+                : '<li class="text-gray-400 list-none">ไม่มีข้อเสนอแนะเพิ่มเติม</li>';
+        }
+
+        function initCharts() {
+            const donutOpts = { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: 'right', labels: { boxWidth: 8, font: { size: 9 } } } } };
+            charts.dept = new Chart(document.getElementById('deptChart'), { type: 'doughnut', data: { labels: [], datasets: [{ data: [], backgroundColor: ['#254382', '#2e753a', '#eab308', '#a855f7', '#cbd5e1'] }] }, options: donutOpts });
+            charts.exp = new Chart(document.getElementById('expChart'), { type: 'doughnut', data: { labels: [], datasets: [{ data: [], backgroundColor: ['#254382', '#2e753a', '#eab308', '#ec4899', '#cbd5e1'] }] }, options: donutOpts });
+
+            const makeBarOpts = (fullLabels) => ({
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { min: 0, max: 5, ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 9 } } } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: ctx => fullLabels[ctx[0].dataIndex] || '',
+                            label: ctx => `คะแนนเฉลี่ย: ${Number(ctx.raw).toFixed(2)} / 5.00`
+                        }
+                    }
+                }
+            });
+
+            charts.part2 = new Chart(document.getElementById('part2Chart'), {
+                type: 'bar',
+                data: { labels: ['1', '2', '3', '4', '5', '6', '7'], datasets: [{ data: [], backgroundColor: '#254382', borderRadius: 2, barPercentage: 0.65 }] },
+                options: makeBarOpts(PART2_FULL)
+            });
+
+            charts.part3 = new Chart(document.getElementById('part3Chart'), {
+                type: 'bar',
+                data: { labels: ['1', '2', '3', '4', '5', '6', '7', '8'], datasets: [{ data: [], backgroundColor: '#2e753a', borderRadius: 2, barPercentage: 0.65 }] },
+                options: makeBarOpts(PART3_FULL)
+            });
+
+            charts.speakers = new Chart(document.getElementById('speakersChart'), {
+                type: 'bar',
+                data: {
+                    labels: SPEAKERS_META.map(s => s.key),
+                    datasets: [
+                        { label: 'สื่อการสอน', data: [], backgroundColor: '#254382', borderRadius: 2 },
+                        { label: 'เทคนิคการนำเสนอ', data: [], backgroundColor: '#2e753a', borderRadius: 2 },
+                        { label: 'เนื้อหาครบถ้วน', data: [], backgroundColor: '#eab308', borderRadius: 2 },
+                        { label: 'การตอบคำถาม', data: [], backgroundColor: '#0ea5e9', borderRadius: 2 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 5, ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 10 } } } },
+                    plugins: {
+                        legend: { labels: { boxWidth: 10, font: { size: 9 } } },
+                        tooltip: {
+                            callbacks: {
+                                title: ctx => {
+                                    const m = SPEAKERS_META[ctx[0].dataIndex];
+                                    return m ? m.fullName : '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
