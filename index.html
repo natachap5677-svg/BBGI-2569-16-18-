@@ -26,9 +26,9 @@
     <div id="main-form-container" class="max-w-5xl mx-auto bg-white p-2 sm:p-4 md:p-10 shadow-lg rounded-none sm:rounded-xl min-h-screen sm:min-h-0 hidden">
         <div class="text-center mb-8 border-b-2 border-blue-800 pb-4">
             <h1 class="text-xl sm:text-2xl font-bold mb-2">แบบประเมินโครงการฝึกอบรม</h1>
-            <h2 class="text-lg sm:text-xl font-bold mb-2">การผลิตเอทานอลจากกากน้ำตาลและมันเส้น</h2>
+            <h2 class="text-lg sm:text-xl font-bold mb-2">การเพิ่มประสิทธิภาพกระบวนการกลั่นเอทานอลและการจัดการพลังงานของกระบวนการผลิต</h2>
             <h3 class="text-base sm:text-lg font-bold mb-2">บริษัท บีบีจีไอ ไบโอเอทานอล จำกัด มหาชน</h3>
-            <p class="text-gray-600 text-sm sm:text-base">ณ ภาควิชาวิศวกรรมเคมีและวัสดุ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี</p>
+            <p class="text-gray-600 text-sm sm:text-base">ระหว่างวันที่ 16-18 ธันวาคม 2569 ณ ภาควิชาวิศวกรรมเคมีและวัสดุ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี</p>
         </div>
 
         <form id="evaluationForm" onsubmit="submitForm(event)">
@@ -250,7 +250,11 @@
             };
 
             try {
-                await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
                 Swal.fire({
                     icon: 'success',
                     title: 'บันทึกสำเร็จ!',
