@@ -97,41 +97,6 @@
                     </div>
                 </div>
 
-                <!-- ส่วนที่ 4 -->
-                <div class="mb-10">
-                    <h3 class="text-lg font-bold mb-2">ส่วนที่ 4 ความเหมาะสมและคุณค่าโดยรวม</h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full border-collapse border border-gray-300 text-sm text-center min-w-[500px]">
-                            <thead><tr class="table-header"><th class="border p-2 text-left">ประเด็นประเมิน</th><th class="border p-2 score-col">5</th><th class="border p-2 score-col">4</th><th class="border p-2 score-col">3</th><th class="border p-2 score-col">2</th><th class="border p-2 score-col">1</th></tr></thead>
-                            <tbody id="p4-tbody"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- ส่วนที่ 5 -->
-                <div class="mb-10">
-                    <h3 class="text-lg font-bold mb-4">ส่วนที่ 5 แผนการนำไปใช้หลังการอบรม</h3>
-                    <p class="font-semibold text-sm sm:text-base mb-2">ภายใน 30 วัน ท่านตั้งใจนำความรู้หรือเครื่องมือใดไปทดลองใช้</p>
-                    <div class="mb-4">
-                        <label class="block text-sm text-gray-700 mb-1">งานหรือกระบวนการที่จะนำไปใช้</label>
-                        <input type="text" name="s5_work" class="w-full border-b border-gray-400 bg-transparent focus:outline-none py-1">
-                    </div>
-                    <div class="mb-6">
-                        <label class="block text-sm text-gray-700 mb-1">ผลลัพธ์หรือค่าชี้วัดที่คาดว่าจะดีขึ้น</label>
-                        <input type="text" name="s5_result" class="w-full border-b border-gray-400 bg-transparent focus:outline-none py-1">
-                    </div>
-                    <div>
-                        <label class="block font-semibold text-sm sm:text-base mb-2">สิ่งสนับสนุนที่ต้องการ</label>
-                        <div class="flex flex-wrap gap-4 text-sm">
-                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support" value="ข้อมูล/มาตรฐาน" class="w-5 h-5 cursor-pointer"> ข้อมูล/มาตรฐาน</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support" value="เครื่องมือวิเคราะห์" class="w-5 h-5 cursor-pointer"> เครื่องมือวิเคราะห์</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support" value="การให้คำปรึกษา" class="w-5 h-5 cursor-pointer"> การให้คำปรึกษา</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support" value="การทดลองเพิ่มเติม" class="w-5 h-5 cursor-pointer"> การทดลองเพิ่มเติม</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" name="s5_support_other_check" value="อื่นๆ" class="w-5 h-5 cursor-pointer"> อื่นๆ <input type="text" name="s5_support_other_text" class="border-b border-gray-400 bg-transparent focus:outline-none px-2 w-32 sm:w-48"></label>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- ส่วนที่ 6 -->
                 <div class="mb-10">
                     <h3 class="text-lg font-bold mb-4">ส่วนที่ 6 การประเมินวิทยากรภาคบรรยาย</h3>
@@ -198,7 +163,6 @@
                 const data = await res.json();
                 renderTable('p2-tbody', data.part2 || [], 'f3_p2_');
                 renderTable('p3-tbody', data.part3 || [], 'f3_p3_');
-                renderTable('p4-tbody', data.part4 || [], 'f3_p4_');
 
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('forms-container').classList.remove('hidden');
@@ -258,18 +222,12 @@
             let job = formData.get('jobRole');
             if (job === 'อื่นๆ') job = 'อื่นๆ: ' + (formData.get('jobRole_other') || '');
 
-            let supports = formData.getAll('s5_support');
-            if (formData.get('s5_support_other_check')) {
-                supports.push('อื่นๆ: ' + (formData.get('s5_support_other_text') || ''));
-            }
-
-            const part2Scores = {}, part3Scores = {}, part4Scores = {};
+            const part2Scores = {}, part3Scores = {};
             const speakers = { sp1: {}, sp2: {}, sp3: {}, sp4: {} };
 
             for (const [key, value] of formData.entries()) {
                 if (key.startsWith('f3_p2_')) part2Scores[key] = value;
                 else if (key.startsWith('f3_p3_')) part3Scores[key] = value;
-                else if (key.startsWith('f3_p4_')) part4Scores[key] = value;
                 else if (/^sp[1-4]_/.test(key)) {
                     const [spId, metric] = key.split('_');
                     speakers[spId][metric] = value;
@@ -284,10 +242,6 @@
                 jobRole: job,
                 part2Scores,
                 part3Scores,
-                part4Scores,
-                s5_work: formData.get('s5_work'),
-                s5_result: formData.get('s5_result'),
-                s5_support: supports.join(', '),
                 speakers,
                 s7_improve1: formData.get('s7_improve1'),
                 s7_improve2: formData.get('s7_improve2'),
