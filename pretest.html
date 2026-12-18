@@ -314,7 +314,7 @@ form.addEventListener("submit",e=>{
 function send(){
   const st = document.getElementById("sent"), rb = document.getElementById("retry");
   rb.style.display = "none";
-  if(!SCRIPT_URL || SCRIPT_URL === "https://script.google.com/macros/s/AKfycbx05LeMBCDlRGz6mrNeBqp3iBDzWj4nrsztTvJjm9niR55teQpKh5qDEbFrhgpGmlOt/exec"){
+  if(!SCRIPT_URL || SCRIPT_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL"){
     st.textContent = "ยังไม่ได้ตั้งค่า SCRIPT_URL จึงไม่ได้บันทึกผลลง Google Sheet"; st.style.color = "#b3261e"; return;
   }
   st.textContent = "กำลังบันทึกผล…"; st.style.color = "";
