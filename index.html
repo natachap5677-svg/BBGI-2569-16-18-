@@ -44,14 +44,6 @@
                         <label><input type="radio" name="department" value="อื่นๆ" class="mr-1"> อื่นๆ <input type="text" name="department_other" class="border-b border-gray-400 bg-transparent focus:outline-none px-2"></label>
                     </div>
 
-                    <div class="font-semibold text-gray-700 mt-2 md:mt-0">กลุ่มปฏิบัติการ</div>
-                    <div class="md:col-span-3 flex flex-wrap gap-4">
-                        <label><input type="radio" name="group" value="กลุ่ม 1" required class="mr-1"> กลุ่ม 1</label>
-                        <label><input type="radio" name="group" value="กลุ่ม 2" class="mr-1"> กลุ่ม 2</label>
-                        <label><input type="radio" name="group" value="กลุ่ม 3" class="mr-1"> กลุ่ม 3</label>
-                        <label><input type="radio" name="group" value="กลุ่ม 4" class="mr-1"> กลุ่ม 4</label>
-                    </div>
-
                     <div class="font-semibold text-gray-700 mt-2 md:mt-0">ประสบการณ์ด้านการหมัก</div>
                     <div class="md:col-span-3 flex flex-wrap gap-4">
                         <label><input type="radio" name="experience" value="น้อยกว่า 1 ปี" required class="mr-1"> น้อยกว่า 1 ปี</label>
@@ -99,28 +91,8 @@
 
                 <!-- ส่วนที่ 6 -->
                 <div class="mb-10">
-                    <h3 class="text-lg font-bold mb-4">ส่วนที่ 6 การประเมินวิทยากรภาคบรรยาย</h3>
+                    <h3 class="text-lg font-bold mb-4">ส่วนที่ 4 การประเมินวิทยากรภาคบรรยาย</h3>
                     <div id="speakers-container"></div>
-                </div>
-
-                <!-- ส่วนที่ 7 -->
-                <div class="mb-8">
-                    <h3 class="text-lg font-bold mb-4">ส่วนที่ 7 ข้อเสนอแนะเพื่อการปรับปรุงครั้งต่อไป</h3>
-                    <p class="font-semibold text-sm sm:text-base mb-2">หากปรับปรุงได้เพียง 3 เรื่อง โปรดจัดลำดับเรื่องที่สำคัญที่สุด</p>
-                    <div class="border rounded overflow-hidden mb-6">
-                        <table class="w-full text-sm">
-                            <tr class="table-header"><th class="p-2 border-b w-16 text-center">ลำดับ</th><th class="p-2 border-b border-l text-left">เรื่องที่ควรปรับปรุง</th></tr>
-                            <tr><td class="p-3 border-b text-center font-bold">1</td><td class="p-0 border-b border-l"><input type="text" name="s7_improve1" class="w-full h-full p-3 focus:outline-none"></td></tr>
-                            <tr><td class="p-3 border-b text-center font-bold">2</td><td class="p-0 border-b border-l"><input type="text" name="s7_improve2" class="w-full h-full p-3 focus:outline-none"></td></tr>
-                            <tr><td class="p-3 text-center font-bold">3</td><td class="p-0 border-l"><input type="text" name="s7_improve3" class="w-full h-full p-3 focus:outline-none"></td></tr>
-                        </table>
-                    </div>
-
-                    <!-- ข้อเสนอแนะอื่นๆ -->
-                    <div class="mb-6">
-                        <label class="block font-bold mb-2">ข้อเสนอแนะอื่นๆ</label>
-                        <textarea name="other_suggestion" rows="3" class="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-                    </div>
                 </div>
 
                 <div class="text-center pb-8">
@@ -237,16 +209,11 @@
             const payload = {
                 formType: 'form3',
                 department: dept,
-                group: formData.get('group'),
                 experience: formData.get('experience'),
                 jobRole: job,
                 part2Scores,
                 part3Scores,
-                speakers,
-                s7_improve1: formData.get('s7_improve1'),
-                s7_improve2: formData.get('s7_improve2'),
-                s7_improve3: formData.get('s7_improve3'),
-                other_suggestion: formData.get('other_suggestion')
+                speakers
             };
 
             try {
