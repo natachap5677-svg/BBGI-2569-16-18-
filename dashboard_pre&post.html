@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BBGI Quiz Dashboard — Pre-test vs Post-test</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: "Noto Sans Thai", sans-serif; background: #f5f6fa; color: #1f2937; }
+    .grad-pink   { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .grad-purple { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .grad-blue   { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .grad-amber  { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- Sidebar -->
+  <aside class="w-60 bg-white border-r border-slate-200 hidden md:flex flex-col shrink-0">
+    <div class="h-16 px-5 flex items-center gap-2.5 grad-pink text-white font-bold text-lg">
+      <span>BBGI Analytics</span>
+    </div>
+    <nav class="p-3 space-y-1 text-sm">
+      <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg font-semibold bg-pink-50 text-pink-600">ภาพรวมแดชบอร์ด</button>
+      <button onclick="switchTab('items')" id="nav-items" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100">วิเคราะห์รายข้อ (1–30)</button>
+      <button onclick="switchTab('table')" id="nav-table" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100">ตารางเทียบรายบุคคล</button>
+    </nav>
+    <div class="mt-auto p-4 border-t border-slate-100 space-y-2 text-xs">
+      <label class="block font-semibold text-slate-500">กรองหน่วยงาน</label>
+      <select id="deptFilter" onchange="renderAll()" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 bg-white">
+        <option value="ALL">ทุกหน่วยงาน</option>
+      </select>
+      <button onclick="loadData()" class="w-full py-2 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">รีเฟรชข้อมูล</button>
+      <button onclick="exportCSV()" class="w-full py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">ส่งออก CSV</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between">
+      <div>
+        <h1 class="font-bold text-base sm:text-lg">Pre-test vs Post-test Dashboard</h1>
+        <p id="statusText" class="text-xs text-slate-500">กำลังเชื่อมต่อ Google Sheet...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="deptFilterMobile" onchange="syncDept(this.value)" class="md:hidden border rounded-lg px-2 py-1.5 text-xs">
+          <option value="ALL">ทุกหน่วยงาน</option>
+        </select>
+        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-pink-100 text-pink-700">Results_Pretest & Postest</span>
+      </div>
+    </header>
+
+    <main class="p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
+      <!-- OVERVIEW TAB -->
+      <section id="tab-overview" class="space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Area Chart -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+              <div>
+                <p class="text-xs text-slate-500">พัฒนาการคะแนนเฉลี่ย (Gain)</p>
+                <div class="flex items-baseline gap-3">
+                  <span id="kpiGain" class="text-3xl font-bold text-pink-600">+0.0%</span>
+                  <span id="kpiSub" class="text-xs text-slate-500">Pre 0.0% → Post 0.0%</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3 text-center text-xs">
+                <div class="bg-slate-50 rounded-xl px-3 py-2">
+                  <div id="kpiPreCount" class="font-bold text-base text-slate-800">0</div>
+                  <div class="text-slate-500">Pre-test</div>
+                </div>
+                <div class="bg-slate-50 rounded-xl px-3 py-2">
+                  <div id="kpiPostCount" class="font-bold text-base text-slate-800">0</div>
+                  <div class="text-slate-500">Post-test</div>
+                </div>
+                <div class="bg-slate-50 rounded-xl px-3 py-2">
+                  <div id="kpiMatched" class="font-bold text-base text-indigo-600">0</div>
+                  <div class="text-slate-500">จับคู่ครบ</div>
+                </div>
+              </div>
+            </div>
+            <div class="h-64"><canvas id="areaChart"></canvas></div>
+          </div>
+
+          <!-- Donut Chart -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <h2 class="font-bold text-slate-800">สัดส่วนระดับคะแนน (Post-test)</h2>
+              <p class="text-xs text-slate-500">แบ่งตามเกณฑ์เปอร์เซ็นต์</p>
+            </div>
+            <div class="h-48 my-3 flex items-center justify-center"><canvas id="donutChart"></canvas></div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t border-slate-100">
+              <div><div id="tierHigh" class="font-bold text-pink-600 text-sm">0%</div><div class="text-slate-500">≥ 80%</div></div>
+              <div><div id="tierMid" class="font-bold text-indigo-600 text-sm">0%</div><div class="text-slate-500">60–79%</div></div>
+              <div><div id="tierLow" class="font-bold text-amber-600 text-sm">0%</div><div class="text-slate-500">&lt; 60%</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Gradient Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="grad-pink text-white rounded-2xl p-5 shadow-sm">
+            <div class="text-xs opacity-90">คะแนนสูงสุด Post-test</div>
+            <div id="cardMax" class="text-3xl font-bold mt-1">0 / 30</div>
+            <div class="text-xs opacity-80 mt-2">อ้างอิงจาก Results_Postest</div>
+          </div>
+          <div class="grad-purple text-white rounded-2xl p-5 shadow-sm">
+            <div class="text-xs opacity-90">คะแนนเฉลี่ย Pre-test</div>
+            <div id="cardPreAvg" class="text-3xl font-bold mt-1">0.0</div>
+            <div class="text-xs opacity-80 mt-2">อ้างอิงจาก Results_Pretest</div>
+          </div>
+          <div class="grad-blue text-white rounded-2xl p-5 shadow-sm">
+            <div class="text-xs opacity-90">เวลาทำเฉลี่ย (Post)</div>
+            <div id="cardTime" class="text-3xl font-bold mt-1">00:00</div>
+            <div class="text-xs opacity-80 mt-2">นาที:วินาที</div>
+          </div>
+          <div class="grad-amber text-white rounded-2xl p-5 shadow-sm">
+            <div class="text-xs opacity-90">อัตราผ่านเกณฑ์ (≥ 70%)</div>
+            <div id="cardPass" class="text-3xl font-bold mt-1">0%</div>
+            <div class="text-xs opacity-80 mt-2">เฉพาะผู้สอบ Post-test</div>
+          </div>
+        </div>
+
+        <!-- Recent Activities + Mini Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-bold mb-3">การส่งล่าสุด</h2>
+            <ul id="recentList" class="space-y-3 text-sm"></ul>
+          </div>
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-bold">สรุปเปรียบเทียบรายบุคคล (Top 10)</h2>
+              <input id="searchInput" oninput="renderTables()" placeholder="ค้นหาชื่อ/หน่วยงาน..." class="border border-slate-200 rounded-lg px-3 py-1.5 text-xs w-48" />
+            </div>
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-800 text-white text-xs">
+                <tr>
+                  <th class="py-2.5 px-3 rounded-tl-lg">ชื่อ–นามสกุล</th>
+                  <th class="py-2.5 px-3">หน่วยงาน</th>
+                  <th class="py-2.5 px-3 text-right">Pre</th>
+                  <th class="py-2.5 px-3 text-right">Post</th>
+                  <th class="py-2.5 px-3 text-right">Gain</th>
+                  <th class="py-2.5 px-3 rounded-tr-lg">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="overviewTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ITEMS TAB -->
+      <section id="tab-items" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="font-bold mb-1">การกระจายคำตอบรายข้อ (ข้อ 1–30)</h2>
+        <p class="text-xs text-slate-500 mb-4">นับจำนวนผู้ตอบในแต่ละข้อจาก Pre-test และ Post-test (กรณีสุ่มลำดับ ให้ดูเป็นแนวโน้มตามลำดับที่บันทึก)</p>
+        <div class="h-80"><canvas id="itemsChart"></canvas></div>
+      </section>
+
+      <!-- FULL TABLE TAB -->
+      <section id="tab-table" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+        <h2 class="font-bold mb-3">ตารางเปรียบเทียบผู้เข้าอบรมทั้งหมด</h2>
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-800 text-white text-xs">
+            <tr>
+              <th class="py-2.5 px-3">ชื่อ–นามสกุล</th>
+              <th class="py-2.5 px-3">หน่วยงาน</th>
+              <th class="py-2.5 px-3 text-right">Pre (%)</th>
+              <th class="py-2.5 px-3 text-right">Post (%)</th>
+              <th class="py-2.5 px-3 text-right">Gain (%)</th>
+              <th class="py-2.5 px-3">เวลา Post</th>
+              <th class="py-2.5 px-3">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="fullTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx05LeMBCDlRGz6mrNeBqp3iBDzWj4nrsztTvJjm9niR55teQpKh5qDEbFrhgpGmlOt/exec";
+
+let rawPre = [], rawPost = [];
+let areaChart, donutChart, itemsChart;
+
+const normKey = r => `${String(r['ชื่อ-นามสกุล'] || '').trim().toLowerCase()}|${String(r['หน่วยงาน'] || '').trim().toLowerCase()}`;
+const toNum = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+const parseTimeSec = s => {
+  const m = String(s || '').match(/(\d+):(\d+)/);
+  return m ? (+m[1]) * 60 + (+m[2]) : null;
+};
+const fmtSec = sec => {
+  if (!sec || !Number.isFinite(sec)) return "00:00";
+  const r = Math.round(sec);
+  return `${String(Math.floor(r / 60)).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}`;
+};
+
+function switchTab(name) {
+  ['overview', 'items', 'table'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+    const btn = document.getElementById('nav-' + t);
+    btn.className = t === name
+      ? 'nav-btn w-full text-left px-3.5 py-2.5 rounded-lg font-semibold bg-pink-50 text-pink-600'
+      : 'nav-btn w-full text-left px-3.5 py-2.5 rounded-lg text-slate-600 hover:bg-slate-100';
+  });
+}
+
+function syncDept(val) {
+  document.getElementById('deptFilter').value = val;
+  document.getElementById('deptFilterMobile').value = val;
+  renderAll();
+}
+
+async function loadData() {
+  const st = document.getElementById('statusText');
+  st.textContent = "กำลังโหลดข้อมูลจาก Google Sheet...";
+  try {
+    const res = await fetch(`${SCRIPT_URL}?action=getQuizDashboard`);
+    const json = await res.json();
+    rawPre = Array.isArray(json.pretest) ? json.pretest : [];
+    rawPost = Array.isArray(json.posttest) ? json.posttest : [];
+    st.textContent = `อัปเดตล่าสุด: ${new Date().toLocaleTimeString('th-TH')}`;
+  } catch (e) {
+    st.textContent = "เชื่อมต่อไม่ได้ — แสดงข้อมูลตัวอย่างชั่วคราว";
+    rawPre = [
+      { 'Timestamp':'2026-12-16 09:00','ชื่อ-นามสกุล':'สมชาย ใจดี','หน่วยงาน':'BBGI NP','คะแนน':15,'เต็ม':30,'เปอร์เซ็นต์':50,'เวลาที่ใช้ (นาที:วินาที)':'12:10' },
+      { 'Timestamp':'2026-12-16 09:02','ชื่อ-นามสกุล':'สมหญิง เก่งงาน','หน่วยงาน':'BBGI BP','คะแนน':18,'เต็ม':30,'เปอร์เซ็นต์':60,'เวลาที่ใช้ (นาที:วินาที)':'10:45' }
+    ];
+    rawPost = [
+      { 'Timestamp':'2026-12-18 15:00','ชื่อ-นามสกุล':'สมชาย ใจดี','หน่วยงาน':'BBGI NP','คะแนน':25,'เต็ม':30,'เปอร์เซ็นต์':83.3,'เวลาที่ใช้ (นาที:วินาที)':'08:30' },
+      { 'Timestamp':'2026-12-18 15:01','ชื่อ-นามสกุล':'สมหญิง เก่งงาน','หน่วยงาน':'BBGI BP','คะแนน':27,'เต็ม':30,'เปอร์เซ็นต์':90,'เวลาที่ใช้ (นาที:วินาที)':'07:50' }
+    ];
+  }
+  populateDepts();
+  renderAll();
+}
+
+function populateDepts() {
+  const set = new Set([...rawPre, ...rawPost].map(r => String(r['หน่วยงาน'] || '').trim()).filter(Boolean));
+  const opts = ['<option value="ALL">ทุกหน่วยงาน</option>', ...[...set].map(d => `<option value="${d}">${d}</option>`)].join('');
+  document.getElementById('deptFilter').innerHTML = opts;
+  document.getElementById('deptFilterMobile').innerHTML = opts;
+}
+
+function getFiltered() {
+  const dept = document.getElementById('deptFilter').value;
+  const matchDept = r => dept === 'ALL' || String(r['หน่วยงาน'] || '').trim() === dept;
+  const pre = rawPre.filter(matchDept);
+  const post = rawPost.filter(matchDept);
+
+  const preMap = new Map();
+  pre.forEach(r => preMap.set(normKey(r), r));
+  const postMap = new Map();
+  post.forEach(r => postMap.set(normKey(r), r));
+
+  const keys = new Set([...preMap.keys(), ...postMap.keys()]);
+  const paired = [...keys].map(k => {
+    const p = preMap.get(k), o = postMap.get(k);
+    const name = (o || p)['ชื่อ-นามสกุล'] || '-';
+    const dep = (o || p)['หน่วยงาน'] || '-';
+    const prePct = p ? toNum(p['เปอร์เซ็นต์'] || (toNum(p['คะแนน']) / (toNum(p['เต็ม']) || 30) * 100)) : null;
+    const postPct = o ? toNum(o['เปอร์เซ็นต์'] || (toNum(o['คะแนน']) / (toNum(o['เต็ม']) || 30) * 100)) : null;
+    const gain = (prePct !== null && postPct !== null) ? +(postPct - prePct).toFixed(1) : null;
+    let status = 'รอ Post';
+    if (prePct !== null && postPct !== null) status = gain > 0 ? 'ดีขึ้น' : gain < 0 ? 'ลดลง' : 'คงที่';
+    else if (prePct !== null) status = 'ยังไม่สอบ Post';
+    return { name, dep, prePct, postPct, gain, time: o ? o['เวลาที่ใช้ (นาที:วินาที)'] || '-' : '-', status };
+  });
+  return { pre, post, paired };
+}
+
+function renderAll() {
+  const { pre, post, paired } = getFiltered();
+  const avg = (arr, fn) => arr.length ? arr.reduce((s, x) => s + fn(x), 0) / arr.length : 0;
+
+  const preAvgPct = avg(pre, r => toNum(r['เปอร์เซ็นต์']));
+  const postAvgPct = avg(post, r => toNum(r['เปอร์เซ็นต์']));
+  const gainAvg = postAvgPct - preAvgPct;
+  const matched = paired.filter(x => x.prePct !== null && x.postPct !== null);
+
+  document.getElementById('kpiGain').textContent = `${gainAvg >= 0 ? '+' : ''}${gainAvg.toFixed(1)}%`;
+  document.getElementById('kpiSub').textContent = `Pre ${preAvgPct.toFixed(1)}% → Post ${postAvgPct.toFixed(1)}%`;
+  document.getElementById('kpiPreCount').textContent = pre.length;
+  document.getElementById('kpiPostCount').textContent = post.length;
+  document.getElementById('kpiMatched').textContent = matched.length;
+
+  const maxScore = post.reduce((m, r) => Math.max(m, toNum(r['คะแนน'])), 0);
+  const fullScore = toNum((post[0] && post[0]['เต็ม']) || 30);
+  document.getElementById('cardMax').textContent = `${maxScore} / ${fullScore}`;
+  document.getElementById('cardPreAvg').textContent = avg(pre, r => toNum(r['คะแนน'])).toFixed(1);
+
+  const times = post.map(r => parseTimeSec(r['เวลาที่ใช้ (นาที:วินาที)'])).filter(x => x !== null);
+  document.getElementById('cardTime').textContent = fmtSec(avg(times, x => x));
+
+  const passCount = post.filter(r => toNum(r['เปอร์เซ็นต์']) >= 70).length;
+  document.getElementById('cardPass').textContent = post.length ? `${Math.round(passCount / post.length * 100)}%` : '0%';
+
+  // Tiers
+  const tHigh = post.filter(r => toNum(r['เปอร์เซ็นต์']) >= 80).length;
+  const tMid  = post.filter(r => toNum(r['เปอร์เซ็นต์']) >= 60 && toNum(r['เปอร์เซ็นต์']) < 80).length;
+  const tLow  = post.filter(r => toNum(r['เปอร์เซ็นต์']) < 60).length;
+  const pTot = post.length || 1;
+  document.getElementById('tierHigh').textContent = `${Math.round(tHigh / pTot * 100)}%`;
+  document.getElementById('tierMid').textContent  = `${Math.round(tMid / pTot * 100)}%`;
+  document.getElementById('tierLow').textContent  = `${Math.round(tLow / pTot * 100)}%`;
+
+  // Recent
+  const recent = [
+    ...pre.map(r => ({ tag: 'PRE', name: r['ชื่อ-นามสกุล'], dep: r['หน่วยงาน'], ts: String(r['Timestamp'] || '') })),
+    ...post.map(r => ({ tag: 'POST', name: r['ชื่อ-นามสกุล'], dep: r['หน่วยงาน'], ts: String(r['Timestamp'] || '') }))
+  ].sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 5);
+  document.getElementById('recentList').innerHTML = recent.map(x => `
+    <li class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <div>
+        <span class="px-2 py-0.5 rounded text-[11px] font-bold mr-2 ${x.tag === 'POST' ? 'bg-pink-100 text-pink-700' : 'bg-indigo-100 text-indigo-700'}">${x.tag}</span>
+        <span class="font-medium">${x.name || '-'}</span>
+        <div class="text-xs text-slate-400">${x.dep || ''}</div>
+      </div>
+      <span class="text-xs text-slate-400">${x.ts.slice(-8)}</span>
+    </li>
+  `).join('') || '<li class="text-slate-400">ยังไม่มีข้อมูล</li>';
+
+  drawCharts(paired, [tHigh, tMid, tLow], pre, post);
+  renderTables(paired);
+}
+
+function drawCharts(paired, tiers, pre, post) {
+  const labels = paired.slice(0, 20).map((x, i) => x.name || `#${i + 1}`);
+  if (areaChart) areaChart.destroy();
+  areaChart = new Chart(document.getElementById('areaChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Post-test (%)', data: paired.slice(0, 20).map(x => x.postPct), borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,.16)', fill: true, tension: 0.35 },
+        { label: 'Pre-test (%)',  data: paired.slice(0, 20).map(x => x.prePct),  borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.10)', fill: true, tension: 0.35 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+  });
+
+  if (donutChart) donutChart.destroy();
+  donutChart = new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['≥ 80%', '60–79%', '< 60%'],
+      datasets: [{ data: tiers, backgroundColor: ['#ec4899', '#6366f1', '#f59e0b'], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } }
+  });
+
+  const qLabels = Array.from({ length: 30 }, (_, i) => `ข้อ ${i + 1}`);
+  const preAns = qLabels.map((_, i) => pre.filter(r => String(r['ข้อ ' + (i + 1)] || '').trim() !== '').length);
+  const postAns = qLabels.map((_, i) => post.filter(r => String(r['ข้อ ' + (i + 1)] || '').trim() !== '').length);
+  if (itemsChart) itemsChart.destroy();
+  itemsChart = new Chart(document.getElementById('itemsChart'), {
+    type: 'bar',
+    data: {
+      labels: qLabels,
+      datasets: [
+        { label: 'Pre-test', data: preAns, backgroundColor: '#6366f1' },
+        { label: 'Post-test', data: postAns, backgroundColor: '#ec4899' }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+}
+
+function renderTables(pairedCache) {
+  const { paired } = pairedCache ? { paired: pairedCache } : getFiltered();
+  const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+  const rows = paired.filter(x => !q || x.name.toLowerCase().includes(q) || x.dep.toLowerCase().includes(q));
+
+  const badge = s => s === 'ดีขึ้น' ? 'bg-emerald-100 text-emerald-700'
+    : s === 'ลดลง' ? 'bg-rose-100 text-rose-700'
+    : 'bg-slate-100 text-slate-600';
+
+  document.getElementById('overviewTableBody').innerHTML = rows.slice(0, 10).map(r => `
+    <tr>
+      <td class="py-2.5 px-3 font-medium">${r.name}</td>
+      <td class="py-2.5 px-3 text-slate-500">${r.dep}</td>
+      <td class="py-2.5 px-3 text-right">${r.prePct !== null ? r.prePct.toFixed(1) + '%' : '-'}</td>
+      <td class="py-2.5 px-3 text-right">${r.postPct !== null ? r.postPct.toFixed(1) + '%' : '-'}</td>
+      <td class="py-2.5 px-3 text-right font-semibold ${r.gain > 0 ? 'text-emerald-600' : r.gain < 0 ? 'text-rose-600' : ''}">${r.gain !== null ? (r.gain > 0 ? '+' : '') + r.gain + '%' : '-'}</td>
+      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badge(r.status)}">${r.status}</span></td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่พบข้อมูล</td></tr>';
+
+  document.getElementById('fullTableBody').innerHTML = rows.map(r => `
+    <tr>
+      <td class="py-2.5 px-3 font-medium">${r.name}</td>
+      <td class="py-2.5 px-3 text-slate-500">${r.dep}</td>
+      <td class="py-2.5 px-3 text-right">${r.prePct !== null ? r.prePct.toFixed(1) + '%' : '-'}</td>
+      <td class="py-2.5 px-3 text-right">${r.postPct !== null ? r.postPct.toFixed(1) + '%' : '-'}</td>
+      <td class="py-2.5 px-3 text-right font-semibold">${r.gain !== null ? (r.gain > 0 ? '+' : '') + r.gain + '%' : '-'}</td>
+      <td class="py-2.5 px-3">${r.time}</td>
+      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badge(r.status)}">${r.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+function exportCSV() {
+  const { paired } = getFiltered();
+  const lines = ['ชื่อ-นามสกุล,หน่วยงาน,Pre(%),Post(%),Gain(%),เวลา Post,สถานะ'];
+  paired.forEach(r => lines.push([r.name, r.dep, r.prePct ?? '', r.postPct ?? '', r.gain ?? '', r.time, r.status].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bbgi_pre_post_dashboard.csv';
+  a.click();
+}
+
+loadData();
+</script>
+</body>
+</html>
