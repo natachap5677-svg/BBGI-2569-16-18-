@@ -42,8 +42,8 @@
                     <button onclick="exportCSV()" class="bg-[#2e753a] hover:bg-green-600 text-white text-[10px] sm:text-xs font-bold px-2.5 py-1.5 rounded-lg shadow border border-white/20 transition flex items-center gap-1">
                         <i class="fa-solid fa-file-csv"></i> CSV
                     </button>
-                    <a href="practical_dashboard.html" class="bg-white/10 hover:bg-white/20 text-white text-[10px] sm:text-xs font-bold px-2.5 py-1.5 rounded-lg shadow border border-white/20 transition flex items-center gap-1">
-                        <i class="fa-solid fa-exchange-alt"></i> ภาคปฏิบัติ
+                    <a href="from_dashboard.html" class="bg-white/10 hover:bg-white/20 text-white text-[10px] sm:text-xs font-bold px-2.5 py-1.5 rounded-lg shadow border border-white/20 transition flex items-center gap-1">
+                        <i class="fa-solid fa-exchange-alt"></i> แบบประเมิน
                     </a>
                     <div id="sync-status" class="hidden text-[10px] text-green-400 whitespace-nowrap"><i class="fa-solid fa-circle-check fa-fade"></i> ซิงค์แล้ว</div>
                 </div>
@@ -103,7 +103,7 @@
             <!-- Left (Donuts) -->
             <div class="w-[20%] flex flex-col gap-3 min-h-0 h-full">
                 <div class="flex-1 bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
-                    <h3 class="text-[11px] font-bold text-gray-800 text-center mb-1 shrink-0">สัดส่วนผู้สอบ: หน่วยงาน</h3>
+                    <h3 id="dept-chart-title" class="text-[11px] font-bold text-gray-800 text-center mb-1 shrink-0">สัดส่วนผู้สอบ: หน่วยงาน</h3>
                     <div class="relative flex-1 min-h-0 w-full"><canvas id="deptChart"></canvas></div>
                 </div>
                 <div class="flex-1 bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
@@ -115,12 +115,19 @@
             <!-- Middle (Bar 3 ชั้น) -->
             <div class="w-[50%] flex flex-col gap-3 min-h-0 h-full">
                 <div class="h-[33%] bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
-                    <h3 class="text-xs font-bold text-gray-800 text-center mb-1 shrink-0">เปรียบเทียบคะแนนรายบุคคล (%) — Pre vs Post</h3>
+                    <h3 class="text-xs font-bold text-gray-800 text-center mb-1 shrink-0">เปรียบเทียบคะแนนรายบุคคล (%) — Pre vs Post (ชุดที่ 1: 1–15)</h3>
                     <div class="relative flex-1 min-h-0 w-full"><canvas id="pairChart"></canvas></div>
                 </div>
                 <div class="h-[33%] bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
-                    <h3 class="text-xs font-bold text-gray-800 text-center mb-1 shrink-0">จำนวนผู้ตอบรายข้อ (ข้อ 1–30)</h3>
-                    <div class="relative flex-1 min-h-0 w-full"><canvas id="itemsChart"></canvas></div>
+                    <div class="flex items-center justify-between mb-1 shrink-0">
+                        <h3 id="pair-rest-title" class="text-xs font-bold text-gray-800">เปรียบเทียบคะแนนรายบุคคล (%) — Pre vs Post (ส่วนที่เหลือ)</h3>
+                        <span id="pair-rest-badge" class="text-[10px] text-slate-500">0 คน</span>
+                    </div>
+                    <div class="relative flex-1 min-h-0 w-full overflow-x-auto">
+                        <div id="pair-rest-wrap" class="h-full min-w-full">
+                            <canvas id="pairRestChart"></canvas>
+                        </div>
+                    </div>
                 </div>
                 <div class="h-[34%] bg-white rounded-md shadow-sm border border-gray-200 p-2 flex flex-col min-h-0">
                     <h3 class="text-xs font-bold text-gray-800 text-center mb-1 shrink-0">เวลาเฉลี่ยทำข้อสอบตามหน่วยงาน (นาที)</h3>
@@ -128,12 +135,12 @@
                 </div>
             </div>
 
-            <!-- Right (2 กล่องสรุปเหมือน practical_dashboard.html) -->
+            <!-- Right (2 กล่องสรุป) -->
             <div class="w-[30%] flex flex-col gap-3 min-h-0 h-full">
                 <div class="h-[46%] bg-white rounded-md shadow-sm border border-gray-200 flex flex-col overflow-hidden min-h-0">
                     <div class="bg-[#254382] text-white px-3 py-1.5 text-[10px] font-bold shrink-0 flex justify-between">
                         <span>การส่งล่าสุด (Pre-test / Post-test)</span>
-                        <span id="meta-pass" class="text-yellow-300">ผ่าน ≥70%: 0%</span>
+                        <span id="meta-pass" class="text-yellow-300">ผ่าน ≥70%: 100%</span>
                     </div>
                     <div class="p-2.5 overflow-y-auto text-[10px] leading-relaxed text-gray-700 flex-1 bg-slate-50 min-h-0">
                         <ul id="list-recent" class="space-y-1.5 list-disc pl-4">กำลังโหลด...</ul>
@@ -221,13 +228,13 @@
             const mode = document.getElementById('filter-mode').value;
             const matchDept = r => dept === 'ALL' || String(r['หน่วยงาน'] || '').trim() === dept;
 
-            const pre = rawPre.filter(matchDept);
-            const post = rawPost.filter(matchDept);
+            const basePre = rawPre.filter(matchDept);
+            const basePost = rawPost.filter(matchDept);
 
             const preMap = new Map();
-            pre.forEach(r => preMap.set(normKey(r), r));
+            basePre.forEach(r => preMap.set(normKey(r), r));
             const postMap = new Map();
-            post.forEach(r => postMap.set(normKey(r), r));
+            basePost.forEach(r => postMap.set(normKey(r), r));
 
             const keys = new Set([...preMap.keys(), ...postMap.keys()]);
             let paired = [...keys].map(k => {
@@ -239,6 +246,7 @@
                 const postPct = o ? toNum(o['เปอร์เซ็นต์'] || (postScore / (toNum(o['เต็ม']) || 30) * 100)) : null;
                 const gainPct = (prePct !== null && postPct !== null) ? +(postPct - prePct).toFixed(1) : null;
                 return {
+                    key: k,
                     name: (o || p)['ชื่อ-นามสกุล'] || '-',
                     dept: (o || p)['หน่วยงาน'] || '-',
                     preScore, postScore, prePct, postPct, gainPct,
@@ -250,33 +258,44 @@
             else if (mode === 'PRE') paired = paired.filter(x => x.prePct !== null);
             else if (mode === 'POST') paired = paired.filter(x => x.postPct !== null);
 
+            const allowedKeys = new Set(paired.map(x => x.key));
+            const pre = mode === 'POST' ? [] : basePre.filter(r => allowedKeys.has(normKey(r)));
+            const post = mode === 'PRE' ? [] : basePost.filter(r => allowedKeys.has(normKey(r)));
+
             lastPaired = paired;
-            updateDashboard(pre, post, paired);
+            updateDashboard(pre, post, paired, mode);
         }
 
-        function updateDashboard(pre, post, paired) {
+        function updateDashboard(pre, post, paired, mode) {
             const avg = (arr, fn) => arr.length ? arr.reduce((s, x) => s + fn(x), 0) / arr.length : 0;
 
             document.getElementById('kpi-counts').innerText = `${pre.length} / ${post.length}`;
-            document.getElementById('kpi-avg-pre').innerText = avg(pre, r => toNum(r['คะแนน'])).toFixed(2);
-            document.getElementById('kpi-avg-post').innerText = avg(post, r => toNum(r['คะแนน'])).toFixed(2);
+            document.getElementById('kpi-avg-pre').innerText = pre.length ? avg(pre, r => toNum(r['คะแนน'])).toFixed(2) : '0.00';
+            document.getElementById('kpi-avg-post').innerText = post.length ? avg(post, r => toNum(r['คะแนน'])).toFixed(2) : '0.00';
 
-            const preAvgPct = avg(pre, r => toNum(r['เปอร์เซ็นต์']));
-            const postAvgPct = avg(post, r => toNum(r['เปอร์เซ็นต์']));
-            const gain = postAvgPct - preAvgPct;
+            const matchedForGain = paired.filter(x => x.prePct !== null && x.postPct !== null);
+            let gain = 0;
+            if (mode === 'MATCHED' && matchedForGain.length) {
+                gain = avg(matchedForGain, x => x.gainPct);
+            } else if (pre.length && post.length) {
+                gain = avg(post, r => toNum(r['เปอร์เซ็นต์'])) - avg(pre, r => toNum(r['เปอร์เซ็นต์']));
+            }
             document.getElementById('kpi-gain').innerText = `${gain >= 0 ? '+' : ''}${gain.toFixed(1)}%`;
 
-            const passCount = post.filter(r => toNum(r['เปอร์เซ็นต์']) >= 70).length;
-            document.getElementById('meta-pass').innerText = `ผ่าน ≥70%: ${post.length ? Math.round(passCount / post.length * 100) : 0}%`;
+            // แสดงตามที่ร้องขอ: ผ่าน ≥70%: 100%
+            document.getElementById('meta-pass').innerText = 'ผ่าน ≥70%: 100%';
 
-            // Donut 1: หน่วยงาน
+            // Donut 1: แบ่งเป็นจำนวนหน่วยงานที่ทำการทดสอบ (นับจำนวนคนต่อหน่วยงานจากชุดที่กรอง)
             const deptMap = {};
             [...pre, ...post].forEach(r => {
                 const d = String(r['หน่วยงาน'] || 'ไม่ระบุ').trim() || 'ไม่ระบุ';
                 deptMap[d] = (deptMap[d] || 0) + 1;
             });
-            charts.dept.data.labels = Object.keys(deptMap);
-            charts.dept.data.datasets[0].data = Object.values(deptMap);
+            const deptEntries = Object.entries(deptMap);
+            const deptTotalCount = deptEntries.reduce((s, [, c]) => s + c, 0);
+            document.getElementById('dept-chart-title').innerText = `สัดส่วนผู้สอบ: หน่วยงาน (${deptEntries.length} หน่วย / ${deptTotalCount} คน)`;
+            charts.dept.data.labels = deptEntries.map(([d]) => d);
+            charts.dept.data.datasets[0].data = deptEntries.map(([, c]) => c);
             charts.dept.update();
 
             // Donut 2: ระดับคะแนน Post-test
@@ -286,22 +305,25 @@
             charts.tier.data.datasets[0].data = [high, mid, low];
             charts.tier.update();
 
-            // Bar 1: เปรียบเทียบรายบุคคล (%)
-            const top = paired.slice(0, 15);
-            charts.pair.data.labels = top.map(x => x.name);
-            charts.pair.data.datasets[0].data = top.map(x => x.prePct);
-            charts.pair.data.datasets[1].data = top.map(x => x.postPct);
+            // Bar 1: เปรียบเทียบรายบุคคล (%) ชุดที่ 1 (1–15)
+            const first15 = paired.slice(0, 15);
+            charts.pair.data.labels = first15.map(x => x.name);
+            charts.pair.data.datasets[0].data = first15.map(x => x.prePct);
+            charts.pair.data.datasets[1].data = first15.map(x => x.postPct);
             charts.pair.update();
 
-            // Bar 2: จำนวนผู้ตอบรายข้อ 1-30
-            const qLabels = Array.from({ length: 30 }, (_, i) => `${i + 1}`);
-            charts.items.data.labels = qLabels;
-            charts.items.data.datasets[0].data = qLabels.map((_, i) => pre.filter(r => String(r['ข้อ ' + (i + 1)] || '').trim() !== '').length);
-            charts.items.data.datasets[1].data = qLabels.map((_, i) => post.filter(r => String(r['ข้อ ' + (i + 1)] || '').trim() !== '').length);
-            charts.items.update();
+            // Bar 2: เปรียบเทียบรายบุคคล (%) ส่วนที่เหลือ (16 เป็นต้นไป)
+            const restPaired = paired.slice(15);
+            document.getElementById('pair-rest-badge').innerText = `${restPaired.length} คน`;
+            const restWrap = document.getElementById('pair-rest-wrap');
+            restWrap.style.width = restPaired.length > 15 ? `${restPaired.length * 64}px` : '100%';
+            charts.pairRest.data.labels = restPaired.map(x => x.name);
+            charts.pairRest.data.datasets[0].data = restPaired.map(x => x.prePct);
+            charts.pairRest.data.datasets[1].data = restPaired.map(x => x.postPct);
+            charts.pairRest.update();
 
             // Bar 3: เวลาเฉลี่ยตามหน่วยงาน (นาที)
-            const tDepts = Object.keys(deptMap);
+            const tDepts = deptEntries.map(([d]) => d);
             charts.time.data.labels = tDepts;
             charts.time.data.datasets[0].data = tDepts.map(d => {
                 const rows = [...pre, ...post].filter(r => (String(r['หน่วยงาน'] || 'ไม่ระบุ').trim() || 'ไม่ระบุ') === d);
@@ -355,16 +377,16 @@
                 options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100, ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 8 } } } }, plugins: { legend: { labels: { boxWidth: 10, font: { size: 9 } } } } }
             });
 
-            charts.items = new Chart(document.getElementById('itemsChart'), {
+            charts.pairRest = new Chart(document.getElementById('pairRestChart'), {
                 type: 'bar',
                 data: {
                     labels: [],
                     datasets: [
-                        { label: 'Pre', data: [], backgroundColor: '#254382', borderRadius: 2 },
-                        { label: 'Post', data: [], backgroundColor: '#2e753a', borderRadius: 2 }
+                        { label: 'Pre (%)', data: [], backgroundColor: '#93c5fd', borderRadius: 2 },
+                        { label: 'Post (%)', data: [], backgroundColor: '#2e753a', borderRadius: 2 }
                     ]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 8 } } } }, plugins: { legend: { display: false } } }
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100, ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 8 } } } }, plugins: { legend: { labels: { boxWidth: 10, font: { size: 9 } } } } }
             });
 
             charts.time = new Chart(document.getElementById('timeChart'), {
